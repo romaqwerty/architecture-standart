@@ -1,0 +1,53 @@
+@startuml Container
+title BANK
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+
+
+System(BANK, "Банк")
+
+System_Boundary("BANK", "BANK") {
+    Person(client, "Клиент банка", "Открывает счета")
+    Person(employeeBank, "Сотрудник банка", "Выполняет обслуживание клиента")
+    Person(employeeBankCallService, "Сотрудник кол-центра", "Обзванивает клиентов для выполнения продаж")
+    Person(employeeBankDebitManager, "Менеджер депозитных процессов", "Выполняет обслуживание депозитных процессов")
+    Person(employeeBankCreditManager, "Менеджер кредитных процессов", "Выполняет обслуживание кредитных процессов")
+
+    Container(WebSite, "Веб сайт банка", "Spring boot", "Веб сайт банка", "Java, React")
+
+    Container(ABC, "Толстый клиент + бек АБС", "Delphi", "Основная логика работы системы реализована процедурами на PL-SQL в СУБД. Система полностью разрабатывается внутри банка", "Delphi")
+    ContainerDb(DBO, "Интернет-банк", "ASP.NET MVC", "MS SQL", "C#")
+
+    Container(SmsAdapter, "СМС-шлюз телеком-оператора", "СМС-шлюз телеком-оператора")
+
+    Container(InnerCallService, "Система кол-центра", "Клиент-серверная система на платформе подрядчика. Сама платформа предназначена для автоматизации CRM-решений, но банк использует только функционал кол-центра")
+
+}
+
+System_Ext(ExtCallCenter, "Внешний Call Center") {
+    Person(extEmployeeBankCallService, "Сотрудник команды поддержки партнерского колл-центра", "Поддерживает и дорабатывает систему")
+    Container(ExtCallService, "Система партнёрского кол-центра", "Внешняя система для подключения партнёрского кол-центра")
+}
+
+System_Ext(ExtTelecom, "Телеком-оператор") {
+    Container(ExtTelecomService, "Внешний оператор по отправке СМС")
+}
+
+Rel(client, WebSite, "Просматривает маркетинговые материалы")
+Rel(client, DBO, "Проведение платежей, открытие текущих счетов (дебетовых карт")
+Rel(client, employeeBank, "Взаимодействует с сотрудником в отделении банка")
+Rel(client, ABC, "Учёт операций по счетам и бухгалтерии")
+Rel(employeeBankCallService, InnerCallService, "Работа в системе кол-центра")
+Rel(InnerCallService, ABC, "Передача заявок от клиентов")
+Rel(employeeBankDebitManager, ABC, "Оформление депозитов")
+Rel(employeeBankCreditManager, ABC, "Оформление кредитов")
+Rel(ABC, SmsAdapter, "Отправка СМС клиенту")
+Rel(SmsAdapter,ExtTelecomService, "Передача данных для отправки СМС клиенту")
+
+
+Rel(extEmployeeBankCallService, ExtCallService, "Разбор тикетов и осуществление поддержки")
+Rel(ExtCallService, ABC, "Подключение партнёрского кол-центра")
+

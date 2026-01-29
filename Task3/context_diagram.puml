@@ -1,0 +1,25 @@
+@startuml Container
+title BANK
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Person(client, "Старый клиент банка", "Имеет счета и свой профиль в банка")
+Person(newClient, "Новый клиент банка", "Не имеет счета и свой профиль в банк")
+Person(employeeBank, "Сотрудник банка", "Выполняет обслуживание клиента")
+
+System_Boundary(BANK, "Банк") {
+    Container(WebSiteService, "Сервис веб-сайта банка", "Spring boot", "Java, React")
+    Container(ABCService, "Сервис АБС", "Spring boot", "Java, React")
+    Container(OnlineBankService, "Сервис онлайн банка", "Spring boot", "Java, React")
+}
+
+Rel(client, OnlineBankService, "Работа с депозитами в ЛК Онлайн банка")
+Rel(client, employeeBank, "Взаимодействует с сотрудником в отделении банка")
+Rel(newClient, WebSiteService, "Создаёт заявку на создание депозита")
+Rel(employeeBank, ABCService, "Выполняет операции по депозитам внутри АБС")
+Rel(OnlineBankService, ABCService, "Выполняет операции внутри АБС")
+Rel(WebSiteService, ABCService, "Передача данных для создания депозита")
+Rel(OnlineBankService, ABCService, "Передача данных для обслуживания депозита")
+

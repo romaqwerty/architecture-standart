@@ -1,0 +1,42 @@
+@startuml Container
+title BANK
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+AddRelTag("red", $lineColor="red", $textColor="red")
+AddRelTag("blue", $lineColor="blue", $textColor="blue")
+
+Person(outerEmployeeBank, "Сотрудник внешнего call-центра", "Звонит клиентам")
+Container(outerCallCenter, "Внешний call-центр")
+Container(SMSOperator, "Внешний СМС оператор")
+
+System_Boundary(BANK, "Банк") {
+    Person(client, "Старый клиент банка", "Имеет счета и свой профиль в банка")
+    Person(newClient, "Новый клиент банка", "Не имеет счета и свой профиль в банк")
+    Person(employeeBank, "Сотрудник банка", "Выполняет обслуживание клиента")
+    Person(innerEmployeeBank, "Сотрудник call-центра банка", "Звонит клиентам")
+
+    Container(WebSiteService, "Сервис веб-сайта банка", "Spring boot", "Java, React")
+    Container(ABCService, "Сервис АБС", "Spring boot", "Java, React")
+    Container(OnlineBankService, "Сервис онлайн банка", "Spring boot", "Java, React")
+
+    Container(innerCallCenter, "Система кол-центра банка")
+    Container(SMSService, "СМС шлюз", "Его поддерживает IT-отдел банка")
+}
+
+Rel(client, OnlineBankService, "Работа с депозитами в ЛК Онлайн банка")
+Rel(client, employeeBank, "Взаимодействует с сотрудником в отделении банка")
+Rel(newClient, WebSiteService, "Создаёт заявку на создание депозита", $tags="blue")
+Rel(employeeBank, ABCService, "Выполняет операции по депозитам внутри АБС")
+Rel(OnlineBankService, ABCService, "Выполняет операции внутри АБС", $tags="blue"))
+Rel(OnlineBankService, WebSiteService, "Выполняет операции внутри АБС", $tags="blue"))
+Rel(innerEmployeeBank, newClient, "Предлагает продукты банка", $tags="red")
+Rel(innerEmployeeBank, innerCallCenter, "Работа в системе")
+Rel(innerCallCenter, ABCService, "Регистрация продаж")
+Rel(ABCService, SMSService, "Отправка  СМС клиенту")
+Rel(SMSService, SMSOperator, "Отправка  СМС клиенту", $tags="blue")
+Rel(SMSOperator, client, "Отправка  СМС клиенту", $tags="blue")
+Rel(outerEmployeeBank, outerCallCenter, "Работа в системе")
+Rel(ABCService, outerCallCenter, "Отправка по расписанию файла со ставками", $tags="red")
