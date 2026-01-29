@@ -1,0 +1,84 @@
+@startuml Container
+title BANK
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+AddRelTag("red", $lineColor="red", $textColor="red")
+AddRelTag("blue", $lineColor="blue", $textColor="blue")
+
+Person(outerEmployeeBank, "Сотрудник внешнего call-центра", "Звонит клиентам")
+Container(outerCallCenter, "Внешний call-центр")
+
+System_Boundary(Bank, "Сервис сайта") {
+    Person(client, "Старый клиент банка", "Имеет счета и свой профиль в банка")
+    Person(newClient, "Новый клиент банка", "Не имеет счета и свой профиль в банк")
+    Person(employeeBank, "Сотрудник банка", "Выполняет обслуживание клиента")
+    Person(innerEmployeeBank, "Сотрудник call-центра банка", "Звонит клиентам")
+
+
+   System_Boundary(CallCenter, "Call центр") {
+        Container(innerCallCenter, "Система кол-центра банка")
+        Container(innerCallDatabase, "БД сервиса сall центр", "Postgres")
+    }
+
+    System_Boundary(WebSiteSystem, "Сервис сайта") {
+        Container(WebSiteService, "Сервис веб-сайта банка", "Spring boot", "Java, React")
+        Container(WebSiteDatabase, "БД веб-сайта банка", "Oracle")
+    }
+
+    System_Boundary("OnlineBankSystem", "Онлайн банк") {
+        Container(OnlineBankService, "Сервис онлайн банка", "Spring boot", "Java, React")
+        Container(OnlineBankDatabase, "БД веб-сайта банка", "Oracle")
+    }
+
+    System_Boundary("ABCSystem", "Автоматизированная банковская система") {
+        Container(ABCService, "Сервис АБС", "Spring boot", "Java, React")
+        Container(ABCClient, "Толстый клиент АБС", "Delphi", "С#")
+        Container(ABCDatabase, "БД АБС", "Oracle")
+    }
+
+    System_Boundary("NotificationSystem", "Автоматизированная банковская система") {
+        Container(NotificationService, "Сервис нотификаций", "Spring boot", "Java, React")
+        Container(NotificationDatabase, "БД сервиса уведомлений", "Postgres")
+    }
+
+    Container(Kafka, "Kafka", "Брокер сообщений")
+
+    }
+
+
+System_Ext(ExtTelecom, "Телеком-оператор") {
+    Container(SmsSystem, "Внешний оператор по отправке СМС")
+}
+
+Rel(newClient, WebSiteService, "Заявка на открытие депозита")
+Rel(WebSiteService, WebSiteDatabase, "Чтение/запись данных")
+Rel(WebSiteService, Kafka, "Ивент создания заявки на открытие депозита в банке")
+Rel(Kafka, WebSiteService, "Обработка ивентов от онлайн банка и АБС")
+Rel(employeeBank, newClient, "Обслуживает нового клиента по депозитам")
+Rel(employeeBank, ABCClient, "Выполняет операции внутри АБС")
+Rel(ABCClient, ABCService, "Чтение/запись данных")
+Rel(ABCService, ABCDatabase, "Чтение/запись данных")
+Rel(ABCService, Kafka, "Ивент открытия депозита в банке")
+Rel(Kafka, ABCService, "Обработка ивентов от онлайн банка и сайта")
+
+Rel(client, OnlineBankService, "Работа с депозитами в ЛК Онлайн банка")
+Rel(OnlineBankService, OnlineBankDatabase, "Чтение/запись данных")
+Rel(OnlineBankService, Kafka, "Ивент создания заявки  на открытие депозита в банке")
+Rel(Kafka, OnlineBankService, "Обработка ивентов от АБС и сайта")
+
+Rel(Kafka, NotificationService, "Ивент открытия депозита в банке")
+Rel(NotificationService, NotificationDatabase, "Чтение/запись данных")
+Rel(NotificationService, SmsSystem, "Отправка СМС сообщения пользователю")
+
+Rel(SmsSystem, client, "Отправка СМС сообщения пользователю")
+
+Rel(outerEmployeeBank, outerCallCenter, "Работа в системе", $tags="blue")
+Rel(ABCService, outerCallCenter, "Отправка по расписанию файла со ставками", $tags="red")
+
+Rel(innerEmployeeBank, newClient, "Предлагает продукты банка", $tags="red")
+Rel(innerEmployeeBank, innerCallCenter, "Работа в системе", $tags="blue")
+Rel(innerCallCenter, innerCallDatabase, "Чтение/запись данных")
+Rel(innerCallCenter, ABCService, "Регистрация продаж и запрос данных по ставкам", $tags="red")
